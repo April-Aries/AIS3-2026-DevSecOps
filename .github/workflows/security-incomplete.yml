@@ -37,6 +37,9 @@ jobs:
       # 故意留舊版套件，pip-audit 一定會抓到 CVE、一定非 0 結束——如果不加
       # continue-on-error，job 會在這裡就中斷，後面的 SAST 步驟永遠沒機會跑。
       # ─────────────────────────────────────────
+      - name: SCA - Dependency Scan (pip-audit)
+        continue-on-error: true
+        run: pip install pip-audit && pip-audit -r requirements.txt
 
       # ─────────────────────────────────────────
       # 待補 2-2：SAST（Static Application Security Testing）— semgrep
@@ -47,6 +50,11 @@ jobs:
       # 先不要加 --config=custom-rules/：那個規則目錄要到 Phase 5
       # 學員自己寫規則之後才會存在，現在加會找不到路徑而失敗。
       # ─────────────────────────────────────────
+      - name: SAST - Static Analysis (semgrep)
+        run: |
+          pip install semgrep
+          semgrep --config=p/python --config=p/owasp-top-ten --json --output=semgrep-report.json . || true
+          python3 scripts/security_gate.py semgrep-report.json
 
       # ─────────────────────────────────────────
       # 待補 2-3：Quality Gate — 把 semgrep-report.json 交給

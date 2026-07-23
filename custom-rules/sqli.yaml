@@ -1,0 +1,22 @@
+rules:
+  - id: sql-fstring-injection
+    message: |
+      Potential SQL Injection detected.
+      The query is built using an f-string (or string formatting) and passed directly to `cursor.execute()`.
+      This allows user input to alter the query structure.
+    patterns:
+      - pattern-either:
+          - pattern: $QUERY = f"...{$VAR}..."
+          - pattern: $QUERY = f'...{$VAR}...'
+
+    metadata:
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      owasp: "A03:2021 – Injection"
+      category: security
+      technology:
+        - python
+        - sqlite3
+      confidence: HIGH
+      severity: ERROR
+    languages: [python]
+    severity: ERROR

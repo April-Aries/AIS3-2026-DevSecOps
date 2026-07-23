@@ -54,7 +54,9 @@ jobs:
         run: |
           pip install semgrep
           semgrep --config=p/python --config=p/owasp-top-ten --json --output=semgrep-report.json . || true
+          semgrep --config=custom-rules/sqli.yaml app/database.py --output=semgrep-sqli-report.json . || true
           python3 scripts/security_gate.py semgrep-report.json
+          python3 scripts/security_gate.py semgrep-sqli-report.json
 
       # ─────────────────────────────────────────
       # 待補 2-3：Quality Gate — 把 semgrep-report.json 交給
